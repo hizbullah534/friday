@@ -114,10 +114,8 @@ object GeminiEngine {
         body.add("contents", contents)
         if (tools) body.add("tools", JsonArray().apply { toolDeclarations().forEach { add(it) } })
 
-        val reqBody = RequestBody.create(
-            body.toString(),
-            okhttp3.MediaType.get("application/json; charset=utf-8")
-        )
+        val mediaType = okhttp3.MediaType.parse("application/json; charset=utf-8")
+        val reqBody = okhttp3.RequestBody.create(mediaType, body.toString())
 
         try {
             val request = okhttp3.Request.Builder()
@@ -132,19 +130,24 @@ object GeminiEngine {
                 }
                 val json = resp.body?.string() ?: ""
                 val root = gson.fromJson(json, JsonObject::class.java)
-                val candidate =
-                    root.getAsJsonArray("candidates")?.firstOrNull() ?: return Reply("", null)
-                val parts = candidate.getAsJsonObject("content")?.getAsJsonArray("parts")
+                val candidates = root.getAsJsonArray("candidates")
+                val candidate = if (candidates != null && candidates.size() > 0) candidates.get(0).asJsonObject else return Reply("", null)
+                val contentObj = candidate.getAsJsonObject("content")
+                val parts = if (contentObj != null) contentObj.getAsJsonArray("parts") else null
+
                 val text = parts?.mapNotNull { it.asJsonObject.get("text")?.asString }
                     ?.joinToString(" ") ?: ""
+
                 val toolCall = parts?.mapNotNull { p ->
                     val partObj = p.asJsonObject
                     val fc = partObj.get("functionCall") ?: return@mapNotNull null
-                    val name = fc.getAsJsonObject().get("name").asString
-                    val argsObj = fc.getAsJsonObject().getAsJsonObject("args") ?: return@mapNotNull null
+                    val fcObj = fc.asJsonObject
+                    val name = fcObj.get("name").asString
+                    val argsObj = fcObj.getAsJsonObject("args") ?: return@mapNotNull null
                     val args = argsObj.entrySet().associate { (k, v) -> k to v.asString }
                     ToolCall(name, args)
                 }?.firstOrNull()
+
                 return Reply(text, toolCall)
             }
         } catch (e: Exception) {
