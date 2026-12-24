@@ -29,28 +29,22 @@ jobs:
       - name: Set up Android SDK
         run: |
             set -e
-            export ANDROID_SDK_ROOT=/usr/local/android-sdk
+            export ANDROID_SDK_ROOT="$HOME/android-sdk"
             mkdir -p "$ANDROID_SDK_ROOT/cmdline-tools"
             wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O /tmp/cmdtools.zip
             unzip -q /tmp/cmdtools.zip -d /tmp/cmdtools
-            mv /tmp/cmdtools/cmdline-tools /tmp/cmdtools/cmdline-tools-new
-            mv /tmp/cmdtools/cmdline-tools-new "$ANDROID_SDK_ROOT/cmdline-tools/latest"
+            mv /tmp/cmdtools/cmdline-tools "$ANDROID_SDK_ROOT/cmdline-tools/latest"
             yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
                 "platforms;android-34" \
                 "build-tools;34.0.0" \
                 "platform-tools"
             yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses || true
-
-      - name: Cache Gradle
-        run: |
-            mkdir -p ~/.gradle
-            tar czf gradle-cache.tgz -C /root/.gradle . 2>/dev/null || true
+            echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
 
       - name: Build Debug APK
         run: |
-            export ANDROID_SDK_ROOT=/usr/local/android-sdk
-            export ANDROID_HOME=/usr/local/android-sdk
-            gradle assembleDebug --no-daemon --stacktrace --info
+            set -e
+            gradle assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK (debug)
         uses: actions/upload-artifact@v4
