@@ -1,0 +1,18 @@
+# Gradle
+.gradle/
+build/
+local.properties
+*.iml
+
+# IDE
+.idea/
+*.iws
+.DS_Store
+captures/
+
+# Keystores (never commit secret keys)
+*.keystore
+*.jks
+
+# Captured screenshots from FRIDAY
+friday_capture_*.png

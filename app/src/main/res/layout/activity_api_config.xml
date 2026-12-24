@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#0A0E1A"
+    android:padding="20dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="API Configuration"
+        android:textColor="#4FC3F7"
+        android:textSize="22sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Google AI Studio-এ key খুলুন। নিচে পেস্ট করুন। Key শুধু আপনার ফোনে, App-এর private store-এ রাখা হয় — public-এ কোনো জায়গায় show হয় না।"
+        android:textColor="#9E9E9E"
+        android:textSize="13sp" />
+
+    <EditText
+        android:id="@+id/apiKeyInput"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:hint="Paste your AI Studio key here"
+        android:background="#1A2233"
+        android:padding="14dp"
+        android:textColor="#FFFFFF"
+        android:textColorHint="#5A6B8C"
+        android:inputType="textPassword" />
+
+    <TextView
+        android:id="@+id/statusView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:textColor="#4FC3F7"
+        android:textSize="13sp" />
+
+    <Button
+        android:id="@+id/saveButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="Save"
+        android:backgroundTint="#00BCD4"
+        android:textColor="#0A0E1A" />
+</LinearLayout>
