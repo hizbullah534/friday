@@ -22,29 +22,38 @@ jobs:
         run: |
             set -e
             wget -q https://services.gradle.org/distributions/gradle-8.7-bin.zip -O /tmp/gradle.zip
-            unzip -q /tmp/gradle.zip -d /opt
-            ln -sf /opt/gradle-8.7/bin/gradle /usr/local/bin/gradle
+            unzip -q /tmp/gradle.zip -d "$HOME/gradle-dist"
+            export PATH="$HOME/gradle-dist/gradle-8.7/bin:$PATH"
+            echo "$HOME/gradle-dist/gradle-8.7/bin" >> "$GITHUB_PATH"
             gradle --version
 
       - name: Set up Android SDK
         run: |
             set -e
+            export ANDROID_HOME="$HOME/android-sdk"
             export ANDROID_SDK_ROOT="$HOME/android-sdk"
-            mkdir -p "$ANDROID_SDK_ROOT/cmdline-tools"
+            echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+            echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+            mkdir -p "$ANDROID_HOME/cmdline-tools"
             wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O /tmp/cmdtools.zip
             unzip -q /tmp/cmdtools.zip -d /tmp/cmdtools
-            mv /tmp/cmdtools/cmdline-tools "$ANDROID_SDK_ROOT/cmdline-tools/latest"
-            yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            mv /tmp/cmdtools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+            chmod +x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
                 "platforms;android-34" \
                 "build-tools;34.0.0" \
                 "platform-tools"
-            yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses || true
-            echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+            echo "sdk.dir=$ANDROID_HOME" > local.properties
+            ls "$ANDROID_HOME"
 
       - name: Build Debug APK
         run: |
             set -e
+            export ANDROID_HOME="$HOME/android-sdk"
+            export ANDROID_SDK_ROOT="$HOME/android-sdk"
             gradle assembleDebug --no-daemon --stacktrace
+            ls -la app/build/outputs/apk/debug/
 
       - name: Upload APK (debug)
         uses: actions/upload-artifact@v4
