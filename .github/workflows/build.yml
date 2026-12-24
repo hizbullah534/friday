@@ -34,7 +34,7 @@ jobs:
             set -e
             export ANDROID_HOME="$HOME/android-sdk"
             mkdir -p "$ANDROID_HOME/cmdline-tools"
-            wget -q https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip -O /tmp/cmdtools.zip
+            wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O /tmp/cmdtools.zip
             unzip -q /tmp/cmdtools.zip -d /tmp/cmdtools
             rm -rf "$ANDROID_HOME/cmdline-tools/latest"
             mv /tmp/cmdtools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
