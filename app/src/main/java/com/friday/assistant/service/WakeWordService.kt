@@ -11,7 +11,6 @@ import android.os.IBinder
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
-import android.speech.SpeechResult
 import androidx.core.app.NotificationCompat
 
 import android.os.Bundle
